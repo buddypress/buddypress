@@ -509,7 +509,7 @@ class BP_Tests_Activity_Template extends BP_UnitTestCase {
 			$wpdb->usermeta,
 			array(
 				'user_id'    => $u,
-				'meta_key'   => 'bp_favorite_activities',
+				'meta_key'   => bp_get_user_meta_key( 'bp_favorite_activities' ),
 				'meta_value' => serialize( array( (string) $a ) ),
 			)
 		);
