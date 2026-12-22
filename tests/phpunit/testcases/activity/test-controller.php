@@ -802,6 +802,30 @@ class BP_Tests_Activity_REST_Controller extends BP_Test_REST_Controller_Testcase
 		$this->assertSame( 200, $response->get_status() );
 	}
 
+	/**
+	 * @ticket 9364
+	 */
+	public function test_get_item_invalid_id() {
+		$request = new WP_REST_Request( 'GET', sprintf( $this->endpoint_url . '/%d', REST_TESTS_IMPOSSIBLY_HIGH_NUMBER ) );
+		$request->set_param( 'context', 'view' );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertErrorResponse( 'bp_rest_invalid_id', $response, 404 );
+	}
+
+	/**
+	 * @ticket 9364
+	 */
+	public function test_get_item_invalid_id_user_logged_in() {
+		wp_set_current_user( $this->user );
+
+		$request = new WP_REST_Request( 'GET', sprintf( $this->endpoint_url . '/%d', REST_TESTS_IMPOSSIBLY_HIGH_NUMBER ) );
+		$request->set_param( 'context', 'view' );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertErrorResponse( 'bp_rest_invalid_id', $response, 404 );
+	}
+
 	public function test_render_item() {
 		wp_set_current_user( $this->user );
 

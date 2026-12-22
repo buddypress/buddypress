@@ -340,7 +340,17 @@ class BP_Activity_REST_Controller extends WP_REST_Controller {
 			)
 		);
 
-		if ( bp_current_user_can( 'bp_view', array( 'bp_component' => 'activity' ) ) && $this->can_see( $request ) ) {
+		$activity = $this->get_activity_object( $request );
+
+		if ( empty( $activity->id ) ) {
+			$retval = new WP_Error(
+				'bp_rest_invalid_id',
+				__( 'Invalid activity ID.', 'buddypress' ),
+				array(
+					'status' => 404,
+				)
+			);
+		} elseif ( bp_current_user_can( 'bp_view', array( 'bp_component' => 'activity' ) ) && $this->can_see( $request ) ) {
 			$retval = true;
 		}
 
