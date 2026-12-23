@@ -394,7 +394,16 @@ class BP_Tests_Members_Template extends BP_UnitTestCase {
 	}
 
 	/**
+	 * Signup value functions should output nothing when the posted value is an array.
+	 *
+	 * @see https://buddypress.trac.wordpress.org/ticket/9371
+	 *
 	 * @dataProvider data_signup_value_functions
+	 *
+	 * @param string $field    Name of the posted signup field.
+	 * @param string $function Name of the function that outputs the field value.
+	 *
+	 * @return void
 	 */
 	public function test_signup_value_functions_should_ignore_array_input( $field, $function ) {
 		$post = $_POST;
@@ -410,6 +419,11 @@ class BP_Tests_Members_Template extends BP_UnitTestCase {
 		$this->assertSame( '', $output );
 	}
 
+	/**
+	 * Data provider for test_signup_value_functions_should_ignore_array_input().
+	 *
+	 * @return array[] Pairs of posted field name and output function name.
+	 */
 	public function data_signup_value_functions() {
 		return array(
 			array( 'signup_username', 'bp_signup_username_value' ),
