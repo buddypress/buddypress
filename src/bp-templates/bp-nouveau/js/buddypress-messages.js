@@ -1,4 +1,4 @@
-/* global wp, BP_Nouveau, _, Backbone, tinymce, tinyMCE */
+/* global wp, BP_Nouveau, _, Backbone, tinymce */
 /* jshint devel: true */
 /* @since 3.0.0 */
 /* @version 15.0.0 */
@@ -123,6 +123,36 @@ window.bp = window.bp || {};
 					tinymce.EditorManager.execCommand( 'mceRemoveEditor', true, 'message_content' );
 				}
 			}
+		},
+
+		/**
+		 * Gets the content of the message editor.
+		 *
+		 * The visual editor is not loaded for members who disabled it in their profile.
+		 *
+		 * @since 15.0.0
+		 *
+		 * @return {string} The content of the visual editor, or of the textarea when there is no visual editor.
+		 */
+		getEditorContent: function() {
+			var editor = typeof window.tinymce !== 'undefined' ? window.tinymce.get( 'message_content' ) : null;
+
+			return editor ? editor.getContent() : $( '#message_content' ).val();
+		},
+
+		/**
+		 * Empties the message editor.
+		 *
+		 * @since 15.0.0
+		 */
+		resetEditorContent: function() {
+			var editor = typeof window.tinymce !== 'undefined' ? window.tinymce.get( 'message_content' ) : null;
+
+			if ( editor ) {
+				editor.setContent( '' );
+			}
+
+			$( '#message_content' ).val( '' );
 		},
 
 		tinyMCEinit: function() {
@@ -577,10 +607,7 @@ window.bp = window.bp || {};
 			// Clean inputs.
 			_.each( model.previousAttributes(), function( value, input ) {
 				if ( 'message_content' === input ) {
-					// tinyMce.
-					if ( undefined !== tinyMCE.activeEditor && null !== tinyMCE.activeEditor ) {
-						tinyMCE.activeEditor.setContent( '' );
-					}
+					bp.Nouveau.Messages.resetEditorContent();
 
 				// All except meta or empty value.
 				} else if ( 'meta' !== input && false !== value ) {
@@ -641,8 +668,8 @@ window.bp = window.bp || {};
 					// Subject and content.
 					} else {
 						// Message content.
-						if ( 'message_content' === pair.name && undefined !== tinyMCE.activeEditor ) {
-							pair.value = tinyMCE.activeEditor.getContent();
+						if ( 'message_content' === pair.name ) {
+							pair.value = bp.Nouveau.Messages.getEditorContent();
 						}
 
 						if ( ! pair.value ) {
@@ -1404,7 +1431,7 @@ window.bp = window.bp || {};
 
 			this.reply.set ( {
 				thread_id : threadItem.id,
-				content   : tinyMCE.activeEditor.getContent(),
+				content   : bp.Nouveau.Messages.getEditorContent(),
 				sending   : true
 			} );
 
@@ -1418,7 +1445,7 @@ window.bp = window.bp || {};
 			var reply = this.collection.parse( response );
 
 			// Reset the form.
-			tinyMCE.activeEditor.setContent( '' );
+			bp.Nouveau.Messages.resetEditorContent();
 			this.reply.set( 'sending', false );
 
 			this.collection.add( _.first( reply ) );
