@@ -32,7 +32,7 @@ function groups_screen_group_admin_edit_details() {
 			$group_notify_members = isset( $_POST['group-notify-members'] ) ? (int) $_POST['group-notify-members'] : 0;
 
 			// Name and description are required and may not be empty.
-			if ( empty( $_POST['group-name'] ) || empty( $_POST['group-desc'] ) ) {
+			if ( empty( $_POST['group-name'] ) || empty( $_POST['group-desc'] ) || ! is_string( $_POST['group-name'] ) || ! is_string( $_POST['group-desc'] ) ) {
 				bp_core_add_message( __( 'Groups must have a name and a description. Please try again.', 'buddypress' ), 'error' );
 			} elseif ( ! groups_edit_base_group_details(
 				array(
