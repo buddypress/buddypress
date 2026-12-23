@@ -255,13 +255,24 @@ window.bp = window.bp || {};
 		},
 
 		initialize: function() {
+			// A selected item is removed with the button inside it.
 			if ( this.model.get( 'selected' ) ) {
 				this.el.className += ' selected';
+				this.$el.removeAttr( 'role' );
+			} else {
+				this.$el.attr( { tabindex: '0', 'aria-checked': 'false' } );
 			}
 		},
 
 		events: {
-			click : 'setObject'
+			click   : 'setObject',
+			keydown : 'selectWithKeyboard'
+		},
+
+		selectWithKeyboard: function( event ) {
+			if ( ! this.model.get( 'selected' ) && ( 'Enter' === event.key || ' ' === event.key ) ) {
+				this.setObject( event );
+			}
 		},
 
 		setObject:function( event ) {
@@ -280,7 +291,7 @@ window.bp = window.bp || {};
 		id      : 'whats-new-post-in-box-items',
 
 		events: {
-			keyup :  'autoComplete'
+			'keyup #activity-autocomplete' : 'autoComplete'
 		},
 
 		initialize: function() {
@@ -307,6 +318,13 @@ window.bp = window.bp || {};
 
 		autoComplete: function() {
 			var search = $( '#activity-autocomplete' ).val();
+
+			// Keep the results when a key, such as Tab, doesn't change the search.
+			if ( search === this.search ) {
+				return;
+			}
+
+			this.search = search;
 
 			// Reset the collection before starting a new search
 			this.collection.reset();
@@ -438,6 +456,9 @@ window.bp = window.bp || {};
 
 			// Set the view to the selected object
 			this.views.set( '#whats-new-post-in-box-items', new bp.Views.Item( { model: model } ) );
+
+			// The item that had focus is replaced with the selected one.
+			this.$el.find( '.bp-remove-item' ).trigger( 'focus' );
 		},
 
 		updateDisplay: function() {
