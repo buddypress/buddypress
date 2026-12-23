@@ -791,4 +791,37 @@ class BP_Tests_Members_Functions extends BP_UnitTestCase {
 			array( 'g4te343543', 'test@example.com', '' ),
 		);
 	}
+
+	public function test_bp_members_signup_with_subdirectory_blog_should_reserve_existing_username() {
+		$this->factory->user->create( array( 'user_login' => 'alice' ) );
+		$post = $_POST;
+
+		add_filter( 'bp_core_enable_root_profiles', '__return_true' );
+		set_current_screen( 'dashboard-network' );
+
+		$_POST['blog'] = array( 'domain' => 'alice' );
+		$names         = bp_members_signup_with_subdirectory_blog( array() );
+
+		remove_filter( 'bp_core_enable_root_profiles', '__return_true' );
+		set_current_screen( 'front' );
+		$_POST = $post;
+
+		$this->assertSame( array( 'alice' ), $names );
+	}
+
+	public function test_bp_members_signup_with_subdirectory_blog_should_ignore_malformed_blog_data() {
+		$post = $_POST;
+
+		add_filter( 'bp_core_enable_root_profiles', '__return_true' );
+		set_current_screen( 'dashboard-network' );
+
+		foreach ( array( 'oops', array(), array( 'domain' => array( 'alice' ) ) ) as $blog ) {
+			$_POST['blog'] = $blog;
+			$this->assertSame( array(), bp_members_signup_with_subdirectory_blog( array() ) );
+		}
+
+		remove_filter( 'bp_core_enable_root_profiles', '__return_true' );
+		set_current_screen( 'front' );
+		$_POST = $post;
+	}
 }
