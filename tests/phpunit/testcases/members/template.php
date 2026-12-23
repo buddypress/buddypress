@@ -392,4 +392,32 @@ class BP_Tests_Members_Template extends BP_UnitTestCase {
 
 		$_REQUEST = $request;
 	}
+
+	/**
+	 * @dataProvider data_signup_value_functions
+	 */
+	public function test_signup_value_functions_should_ignore_array_input( $field, $function ) {
+		$post = $_POST;
+
+		$_POST = array( $field => array( 'x' ) );
+
+		ob_start();
+		$function();
+		$output = ob_get_clean();
+
+		$_POST = $post;
+
+		$this->assertSame( '', $output );
+	}
+
+	public function data_signup_value_functions() {
+		return array(
+			array( 'signup_username', 'bp_signup_username_value' ),
+			array( 'signup_email', 'bp_signup_email_value' ),
+			array( 'signup_blog_url', 'bp_signup_blog_url_value' ),
+			array( 'signup_blog_title', 'bp_signup_blog_title_value' ),
+			array( 'signup_blog_privacy', 'bp_signup_blog_privacy_value' ),
+			array( 'signup_avatar_dir', 'bp_signup_avatar_dir_value' ),
+		);
+	}
 }
