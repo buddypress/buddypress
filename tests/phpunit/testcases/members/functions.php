@@ -792,6 +792,13 @@ class BP_Tests_Members_Functions extends BP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * A missing or invalid invitation hash should not raise a warning or return an invitation.
+	 *
+	 * @see https://buddypress.trac.wordpress.org/ticket/9370
+	 *
+	 * @return void
+	 */
 	public function test_bp_get_members_invitation_from_request_should_not_warn_when_hash_is_missing() {
 		$get = $_GET;
 		update_option( 'bp-enable-members-invitations', 1 );
