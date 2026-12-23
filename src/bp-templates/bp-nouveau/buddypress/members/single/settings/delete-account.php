@@ -5,7 +5,7 @@
  * @package BuddyPress
  * @subpackage bp-nouveau
  * @since 3.0.0
- * @version 12.0.0
+ * @version 15.0.0
  */
 
 bp_nouveau_member_hook( 'before', 'settings_template' ); ?>
@@ -18,8 +18,8 @@ bp_nouveau_member_hook( 'before', 'settings_template' ); ?>
 
 <form action="<?php bp_displayed_user_link( array( bp_nouveau_get_component_slug( 'settings' ), 'delete-account' ) ); ?>" name="account-delete-form" id="account-delete-form" class="standard-form" method="post">
 
-	<label id="delete-account-understand" class="warn" for="delete-account-understand">
-		<input class="disabled" type="checkbox" name="delete-account-understand" value="1" data-bp-disable-input="delete-account-button" />
+	<label class="warn" for="delete-account-understand">
+		<input class="disabled" type="checkbox" name="delete-account-understand" id="delete-account-understand" value="1" data-bp-disable-input="delete-account-button" />
 		<?php esc_html_e( 'I understand the consequences.', 'buddypress' ); ?>
 	</label>
 
