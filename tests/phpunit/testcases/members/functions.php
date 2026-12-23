@@ -792,6 +792,13 @@ class BP_Tests_Members_Functions extends BP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * The username of an existing user should be a reserved subdirectory site name.
+	 *
+	 * @see https://buddypress.trac.wordpress.org/ticket/9369
+	 *
+	 * @return void
+	 */
 	public function test_bp_members_signup_with_subdirectory_blog_should_reserve_existing_username() {
 		$this->factory->user->create( array( 'user_login' => 'alice' ) );
 		$post = $_POST;
@@ -809,6 +816,13 @@ class BP_Tests_Members_Functions extends BP_UnitTestCase {
 		$this->assertSame( array( 'alice' ), $names );
 	}
 
+	/**
+	 * Malformed blog data posted in the Network Admin should not trigger errors or reserve names.
+	 *
+	 * @see https://buddypress.trac.wordpress.org/ticket/9369
+	 *
+	 * @return void
+	 */
 	public function test_bp_members_signup_with_subdirectory_blog_should_ignore_malformed_blog_data() {
 		$post = $_POST;
 
