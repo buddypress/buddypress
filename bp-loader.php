@@ -21,7 +21,7 @@
  * Domain Path:       /bp-languages/
  * Requires PHP:      5.6
  * Requires at least: 5.7
- * Version:           11.6.5
+ * Version:           11.6.6
  */
 
 // Exit if accessed directly
