@@ -125,7 +125,8 @@ function bp_nouveau_ajax_joinleave_group() {
 	$group_id = (int) $_POST['item_id'];
 	$user_id  = bp_loggedin_user_id();
 
-	if ( bp_is_user_groups() && bp_current_user_can_moderate() ) {
+	// Administrators can answer the invites of the displayed user, all other buttons are about their own membership.
+	if ( bp_is_user_groups() && bp_is_current_action( 'invites' ) && bp_current_user_can_moderate() ) {
 		$user_id = bp_displayed_user_id();
 	}
 
