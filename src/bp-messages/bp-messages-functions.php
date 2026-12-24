@@ -602,6 +602,7 @@ function messages_notification_new_message( $raw_args = array() ) {
 
 	$recipients = array();
 	$sender_id  = 0;
+	$message    = '';
 
 	if ( array_key_exists( 'recipients', $args ) ) {
 		$recipients = $args['recipients'];
@@ -630,11 +631,7 @@ function messages_notification_new_message( $raw_args = array() ) {
 	}
 
 	$sender_name = bp_core_get_user_displayname( $sender_id );
-	$message     = '';
-
-	if ( isset( $message ) ) {
-		$message = wpautop( $message );
-	}
+	$message     = wpautop( $message );
 
 	// Send an email to each recipient.
 	foreach ( $recipients as $recipient ) {
