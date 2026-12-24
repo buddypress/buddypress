@@ -2485,7 +2485,7 @@ function bp_nouveau_signup_form( $section = 'account_details' ) {
 						// phpcs:enable Squiz.PHP.EmbeddedPhp.ContentBeforeOpen, Squiz.PHP.EmbeddedPhp.ContentAfterEnd
 						?>
 
-						<button type="button" class="button wp-hide-pw">
+						<button type="button" class="button wp-hide-pw" aria-label="<?php esc_attr_e( 'Hide password', 'buddypress' ); ?>">
 							<span class="dashicons dashicons-hidden" aria-hidden="true"></span>
 						</button>
 					</div>
