@@ -3,5 +3,5 @@
 		'lodash',
 		'wp-url'
 	),
-	'version' => 'ca19b08916c17756b599'
+	'version' => 'd69dada707fd757ee4ed'
 );
