@@ -75,7 +75,7 @@
 		"type": "svn",
 		"url": "https://buddypress.svn.wordpress.org/trunk/"
 	},
-	"version": "12.7.5",
+	"version": "12.7.6",
 	"browserslist": [
 		"extends @wordpress/browserslist-config"
 	]
