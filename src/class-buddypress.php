@@ -460,7 +460,7 @@ class BuddyPress {
 
 		/** Versions */
 
-		$this->version    = '14.5.7';
+		$this->version    = '14.5.8';
 		$this->db_version = 13906;
 
 		/** Loading */
