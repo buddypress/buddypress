@@ -48,6 +48,13 @@ bp.dynamicWidgetBlock = class bpDynamicWidgetBlock {
 	}
 
 	useTemplate( tmpl ) {
+		// Page content can share the template ID. Only compile a template script.
+		const templateElement = document.querySelector( 'script#tmpl-' + tmpl );
+
+		if ( ! templateElement ) {
+			return () => '';
+		}
+
 		const options = {
 			evaluate:    /<#([\s\S]+?)#>/g,
 			interpolate: /\{\{\{([\s\S]+?)\}\}\}/g,
@@ -55,7 +62,7 @@ bp.dynamicWidgetBlock = class bpDynamicWidgetBlock {
 			variable:    'data'
 		};
 
-		return template( document.querySelector( '#tmpl-' + tmpl ).innerHTML, options );
+		return template( templateElement.innerHTML, options );
 	}
 
 	loop() {
