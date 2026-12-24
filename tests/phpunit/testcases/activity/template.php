@@ -490,6 +490,47 @@ class BP_Tests_Activity_Template extends BP_UnitTestCase {
 		$activities_template = $reset_activities_template;
 	}
 
+	/**
+	 * @ticket 9363
+	 */
+	public function test_bp_get_activity_is_favorite_with_ids_saved_as_strings() {
+		global $wpdb, $activities_template;
+
+		$u = self::factory()->user->create();
+		$a = self::factory()->activity->create(
+			array(
+				'user_id' => $u,
+				'type'    => 'activity_update',
+			)
+		);
+
+		// Favorites saved before 12.0.0 can hold the activity IDs as strings.
+		$wpdb->insert(
+			$wpdb->usermeta,
+			array(
+				'user_id'    => $u,
+				'meta_key'   => bp_get_user_meta_key( 'bp_favorite_activities' ),
+				'meta_value' => serialize( array( (string) $a ) ),
+			)
+		);
+		wp_cache_delete( $u, 'user_meta' );
+
+		$reset_activities_template = $activities_template;
+		wp_set_current_user( $u );
+
+		$is_favorite = false;
+		if ( bp_has_activities( array( 'include' => $a ) ) ) {
+			while ( bp_activities() ) {
+				bp_the_activity();
+				$is_favorite = bp_get_activity_is_favorite();
+			}
+		}
+
+		$activities_template = $reset_activities_template;
+
+		$this->assertTrue( $is_favorite );
+	}
+
 	public function test_bp_has_activities_scope_groups_no_items() {
 		$u1 = self::factory()->user->create();
 

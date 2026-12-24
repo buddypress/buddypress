@@ -1977,7 +1977,7 @@ function bp_activity_is_favorite() {
 		 *
 		 * @param bool $value Whether or not the current activity item is in the current user's favorites.
 		 */
-		return (bool) apply_filters( 'bp_get_activity_is_favorite', in_array( $activities_template->activity->id, (array) $activities_template->my_favs, true ) );
+		return (bool) apply_filters( 'bp_get_activity_is_favorite', in_array( (int) $activities_template->activity->id, wp_parse_id_list( $activities_template->my_favs ), true ) );
 	}
 
 /**
