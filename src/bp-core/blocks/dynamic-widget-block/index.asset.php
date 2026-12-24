@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('lodash', 'wp-url'), 'version' => '65d6f5310df5828e9a2b');
+<?php return array('dependencies' => array('lodash', 'wp-url'), 'version' => 'da63df40e4074dd3800d');
