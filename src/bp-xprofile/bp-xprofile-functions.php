@@ -1319,7 +1319,7 @@ function bp_xprofile_get_hidden_field_types_for_user( $displayed_user_id = 0, $c
 
 		// Nothing's private when viewing your own profile, or when the
 		// current user is an admin.
-		if ( $displayed_user_id === $current_user_id || bp_current_user_can( 'bp_moderate' ) ) {
+		if ( (int) $displayed_user_id === (int) $current_user_id || bp_current_user_can( 'bp_moderate' ) ) {
 			$hidden_levels = array();
 
 		// If the current user and displayed user are friends, show all.
