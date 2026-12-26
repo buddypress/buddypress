@@ -56,7 +56,7 @@ function bp_settings_action_general() {
 	check_admin_referer( 'bp_settings_general' );
 
 	// Validate the user again for the current password when making a big change.
-	if ( ( is_super_admin() ) || ( ! empty( $_POST['pwd'] ) && wp_check_password( $_POST['pwd'], $bp->displayed_user->userdata->user_pass, $user_id ) ) ) {
+	if ( ( is_super_admin() ) || ( ! empty( $_POST['pwd'] ) && is_string( $_POST['pwd'] ) && wp_check_password( $_POST['pwd'], $bp->displayed_user->userdata->user_pass, $user_id ) ) ) {
 
 		$update_user = array(
 			'ID' => (int) $user_id,
@@ -64,7 +64,7 @@ function bp_settings_action_general() {
 
 		/* Email Change Attempt ******************************************/
 
-		if ( ! empty( $_POST['email'] ) ) {
+		if ( ! empty( $_POST['email'] ) && is_string( $_POST['email'] ) ) {
 
 			// What is missing from the profile page vs signup -
 			// let's double check the goodies.
@@ -134,7 +134,7 @@ function bp_settings_action_general() {
 
 		/* Password Change Attempt ***************************************/
 
-		if ( ! empty( $_POST['pass1'] ) && ! empty( $_POST['pass2'] ) ) {
+		if ( ! empty( $_POST['pass1'] ) && is_string( $_POST['pass1'] ) && ! empty( $_POST['pass2'] ) && is_string( $_POST['pass2'] ) ) {
 			$pass         = wp_unslash( $_POST['pass1'] );
 			$pass_confirm = wp_unslash( $_POST['pass2'] );
 
