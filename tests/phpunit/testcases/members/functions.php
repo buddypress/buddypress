@@ -791,4 +791,42 @@ class BP_Tests_Members_Functions extends BP_UnitTestCase {
 			array( 'g4te343543', 'test@example.com', '' ),
 		);
 	}
+
+	/**
+	 * A missing or invalid invitation hash should not raise a warning or return an invitation.
+	 *
+	 * @see https://buddypress.trac.wordpress.org/ticket/9370
+	 *
+	 * @return void
+	 */
+	public function test_bp_get_members_invitation_from_request_should_not_warn_when_hash_is_missing() {
+		$get = $_GET;
+		update_option( 'bp-enable-members-invitations', 1 );
+
+		$inviter  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$old_user = get_current_user_id();
+		wp_set_current_user( $inviter );
+		$invite   = bp_members_invitations_invite_user(
+			array(
+				'invitee_email' => 'invitee@example.com',
+				'inviter_id'    => $inviter,
+			)
+		);
+
+		wp_set_current_user( $old_user );
+		$this->assertNotEmpty( $invite );
+		$this->assertTrue( bp_get_members_invitations_allowed() );
+
+		$_GET = array( 'inv' => $invite );
+		$this->assertEmpty( bp_get_members_invitation_from_request()->id );
+
+		$_GET['ih'] = array( 'bad' );
+		$this->assertEmpty( bp_get_members_invitation_from_request()->id );
+
+		$_GET['ih'] = bp_members_invitations_get_hash( new BP_Invitation( $invite ) );
+		$this->assertSame( (int) $invite, (int) bp_get_members_invitation_from_request()->id );
+
+		$_GET = $get;
+		delete_option( 'bp-enable-members-invitations' );
+	}
 }

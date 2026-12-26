@@ -3739,7 +3739,7 @@ function bp_get_members_invitation_from_request() {
 		$maybe_invite = $invites_class->get_by_id( absint( $_GET['inv'] ) );
 		$hash         = bp_members_invitations_get_hash( $maybe_invite );
 
-		if ( $_GET['ih'] === $hash ) {
+		if ( isset( $_GET['ih'] ) && is_string( $_GET['ih'] ) && wp_unslash( $_GET['ih'] ) === $hash ) {
 			$invite = $maybe_invite;
 		}
 	}
