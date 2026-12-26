@@ -2616,7 +2616,7 @@ function bp_signup_username_value() {
 	 */
 	function bp_get_signup_username_value() {
 		$value = '';
-		if ( isset( $_POST['signup_username'] ) ) {
+		if ( isset( $_POST['signup_username'] ) && is_string( $_POST['signup_username'] ) ) {
 			$value = $_POST['signup_username'];
 		}
 
@@ -2649,7 +2649,7 @@ function bp_signup_email_value() {
 	 */
 	function bp_get_signup_email_value() {
 		$value = '';
-		if ( isset( $_POST['signup_email'] ) ) {
+		if ( isset( $_POST['signup_email'] ) && is_string( $_POST['signup_email'] ) ) {
 			$value = $_POST['signup_email'];
 		} elseif ( bp_get_members_invitations_allowed() ) {
 			$invite = bp_get_members_invitation_from_request();
@@ -2718,7 +2718,7 @@ function bp_signup_blog_url_value() {
 	 */
 	function bp_get_signup_blog_url_value() {
 		$value = '';
-		if ( isset( $_POST['signup_blog_url'] ) ) {
+		if ( isset( $_POST['signup_blog_url'] ) && is_string( $_POST['signup_blog_url'] ) ) {
 			$value = $_POST['signup_blog_url'];
 		}
 
@@ -2787,7 +2787,7 @@ function bp_signup_blog_title_value() {
 	 */
 	function bp_get_signup_blog_title_value() {
 		$value = '';
-		if ( isset( $_POST['signup_blog_title'] ) ) {
+		if ( isset( $_POST['signup_blog_title'] ) && is_string( $_POST['signup_blog_title'] ) ) {
 			$value = $_POST['signup_blog_title'];
 		}
 
@@ -2820,7 +2820,7 @@ function bp_signup_blog_privacy_value() {
 	 */
 	function bp_get_signup_blog_privacy_value() {
 		$value = '';
-		if ( isset( $_POST['signup_blog_privacy'] ) ) {
+		if ( isset( $_POST['signup_blog_privacy'] ) && is_string( $_POST['signup_blog_privacy'] ) ) {
 			$value = $_POST['signup_blog_privacy'];
 		}
 
@@ -2853,7 +2853,7 @@ function bp_signup_avatar_dir_value() {
 		$bp = buddypress();
 
 		// Check if signup_avatar_dir is passed.
-		if ( ! empty( $_POST['signup_avatar_dir'] ) ) {
+		if ( ! empty( $_POST['signup_avatar_dir'] ) && is_string( $_POST['signup_avatar_dir'] ) ) {
 			$signup_avatar_dir = $_POST['signup_avatar_dir'];
 
 			// If not, check if global is set.
