@@ -75,11 +75,15 @@ function bp_members_signup_with_subdirectory_blog( $illegal_names = array() ) {
 	}
 
 	if ( is_network_admin() && isset( $_POST['blog'] ) ) {
-		$blog   = $_POST['blog'];
+		$blog_domain = '';
+		if ( isset( $_POST['blog']['domain'] ) && is_string( $_POST['blog']['domain'] ) ) {
+			$blog_domain = wp_unslash( $_POST['blog']['domain'] );
+		}
+
 		$domain = '';
 
-		if ( preg_match( '|^([a-zA-Z0-9-])$|', $blog['domain'] ) ) {
-			$domain = strtolower( $blog['domain'] );
+		if ( preg_match( '|^[a-zA-Z0-9-]+$|', $blog_domain ) ) {
+			$domain = strtolower( $blog_domain );
 		}
 
 		if ( username_exists( $domain ) ) {
