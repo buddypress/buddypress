@@ -47,6 +47,48 @@ class BP_Tests_XProfile_Functions extends BP_UnitTestCase {
 	}
 
 	/**
+	 * @dataProvider provide_user_id_types
+	 */
+	public function test_get_hidden_field_types_for_user_own_profile( $type ) {
+		$user_id  = self::factory()->user->create();
+		$old_user = get_current_user_id();
+		self::set_current_user( $user_id );
+
+		settype( $user_id, $type );
+		$hidden = bp_xprofile_get_hidden_field_types_for_user( $user_id, bp_loggedin_user_id() );
+
+		self::set_current_user( $old_user );
+
+		$this->assertSame( array(), $hidden );
+	}
+
+	public static function provide_user_id_types() {
+		return array(
+			'integer' => array( 'integer' ),
+			'string'  => array( 'string' ),
+		);
+	}
+
+	public function test_bp_has_profile_query_string_shows_own_private_field() {
+		$user_id  = self::factory()->user->create();
+		$group_id = self::factory()->xprofile_group->create();
+		$field_id = self::factory()->xprofile_field->create( array( 'field_group_id' => $group_id ) );
+		$old_user = get_current_user_id();
+
+		xprofile_set_field_data( $field_id, $user_id, 'Private value' );
+		xprofile_set_field_visibility_level( $field_id, $user_id, 'adminsonly' );
+		self::set_current_user( $user_id );
+
+		bp_has_profile( "user_id={$user_id}&profile_group_id={$group_id}" );
+		$fields = wp_list_pluck( $GLOBALS['profile_template']->groups[0]->fields ?? array(), 'id' );
+
+		self::set_current_user( $old_user );
+		unset( $GLOBALS['profile_template'] );
+
+		$this->assertEquals( array( $field_id ), $fields );
+	}
+
+	/**
 	 * @link https://buddypress.trac.wordpress.org/ticket/5180
 	 */
 	public function test_bp_xprofile_update_meta_with_line_breaks() {
