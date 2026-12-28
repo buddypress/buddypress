@@ -171,7 +171,7 @@ fetch( '/wp-json/buddypress/v2/groups/4', {
 | Name | Description |
 | --- | --- |
 | `id` | A unique numeric ID for the Groups single item. **Required**. <br />JSON data type: _integer_. |
-| `creator_id` | The ID of the user who created the Group. <br />JSON data type: _integer_. <br />Default: the ID of the logged in member. |
+| `creator_id` | The ID of the user who created the Group. <br />JSON data type: _integer_. |
 | `name` | The name of the Group. <br />JSON data type: _string_. <br />Required. |
 | `description` | The description of the Group. <br />JSON data type: _string_. <br />Required. |
 | `slug` | The URL-friendly slug for the Group. <br />JSON data type: _string_. |

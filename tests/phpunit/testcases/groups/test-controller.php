@@ -626,6 +626,112 @@ class BP_Tests_Group_REST_Controller extends BP_Test_REST_Controller_Testcase {
 		$this->assertSame( $params['description'], $group->description );
 	}
 
+	/**
+	 * @ticket 9378
+	 *
+	 * @dataProvider data_update_methods
+	 *
+	 * @param string $method HTTP method.
+	 */
+	public function test_update_item_keeps_the_creator_and_the_slug( $method ) {
+		$creator_id = static::factory()->user->create();
+		$group_id   = $this->bp::factory()->group->create(
+			array(
+				'creator_id' => $creator_id,
+				'name'       => 'Book Club',
+				'slug'       => 'book-club',
+			)
+		);
+
+		wp_set_current_user( $this->user );
+
+		$request = new WP_REST_Request( $method, sprintf( $this->endpoint_url . '/%d', $group_id ) );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'description', 'Updated Description' );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+
+		$group = groups_get_group( $group_id );
+
+		$this->assertSame( 'Updated Description', $group->description );
+		$this->assertSame( $creator_id, (int) $group->creator_id );
+		$this->assertSame( 'book-club', $group->slug );
+	}
+
+	/**
+	 * @ticket 9378
+	 *
+	 * @dataProvider data_update_methods
+	 *
+	 * @param string $method HTTP method.
+	 */
+	public function test_update_item_makes_a_new_slug_unique( $method ) {
+		$this->bp::factory()->group->create( array( 'slug' => 'taken' ) );
+		$group_id = $this->bp::factory()->group->create( array( 'slug' => 'book-club' ) );
+
+		wp_set_current_user( $this->user );
+
+		$request = new WP_REST_Request( $method, sprintf( $this->endpoint_url . '/%d', $group_id ) );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'slug', 'taken' );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertMatchesRegularExpression( '/^taken-\d+$/', groups_get_group( $group_id )->slug );
+	}
+
+	/**
+	 * @ticket 9378
+	 *
+	 * @dataProvider data_update_methods
+	 *
+	 * @param string $method HTTP method.
+	 */
+	public function test_update_item_keeps_the_slug_when_it_is_sent_unsanitized( $method ) {
+		$group_id = $this->bp::factory()->group->create( array( 'slug' => 'book-club' ) );
+
+		wp_set_current_user( $this->user );
+
+		$request = new WP_REST_Request( $method, sprintf( $this->endpoint_url . '/%d', $group_id ) );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'slug', 'Book Club' );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'book-club', groups_get_group( $group_id )->slug );
+	}
+
+	/**
+	 * Data provider.
+	 *
+	 * @return array<string, array{ method: string }>
+	 */
+	public function data_update_methods() {
+		return array(
+			'POST'  => array( 'method' => 'POST' ),
+			'PUT'   => array( 'method' => 'PUT' ),
+			'PATCH' => array( 'method' => 'PATCH' ),
+		);
+	}
+
+	/**
+	 * @ticket 9378
+	 */
+	public function test_update_item_can_change_the_creator() {
+		$creator_id = static::factory()->user->create();
+
+		wp_set_current_user( $this->user );
+
+		$request = new WP_REST_Request( 'PUT', sprintf( $this->endpoint_url . '/%d', $this->group_id ) );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'creator_id', $creator_id );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( $creator_id, (int) groups_get_group( $this->group_id )->creator_id );
+	}
+
 	public function test_update_group_type() {
 		bp_groups_register_group_type( 'foo' );
 		bp_groups_register_group_type( 'bar' );
