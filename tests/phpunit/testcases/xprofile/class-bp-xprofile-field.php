@@ -90,11 +90,18 @@ class BP_Tests_BP_XProfile_Field_TestCases extends BP_UnitTestCase {
 	 * @ticket 9377
 	 */
 	public function test_save_should_keep_options_when_the_field_moves_to_another_group() {
-		$field           = new BP_XProfile_Field( $this->create_field_with_options() );
-		$field->group_id = self::factory()->xprofile_group->create();
+		$field     = new BP_XProfile_Field( $this->create_field_with_options() );
+		$group_id  = self::factory()->xprofile_group->create();
+		$option_id = $field->get_children( true )[0]->id;
+
+		// Prime the cache.
+		xprofile_get_field( $option_id );
+
+		$field->group_id = $group_id;
 		$field->save();
 
 		$this->assertSame( array( 'Red', 'Green' ), wp_list_pluck( $field->get_children( true ), 'name' ) );
+		$this->assertSame( $group_id, (int) xprofile_get_field( $option_id )->group_id );
 	}
 
 	/**
