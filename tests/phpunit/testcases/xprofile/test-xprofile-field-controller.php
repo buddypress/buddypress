@@ -280,6 +280,44 @@ class BP_Tests_XProfile_Fields_REST_Controller extends BP_Test_REST_Controller_T
 		$this->assertSame( $new_name, $updated->name );
 	}
 
+	/**
+	 * @ticket 9377
+	 */
+	public function test_update_item_keeps_the_options() {
+		$field_id = $this->bp::factory()->xprofile_field->create(
+			array(
+				'field_group_id' => $this->group_id,
+				'type'           => 'selectbox',
+			)
+		);
+
+		foreach ( array( 'Red', 'Green', 'Blue' ) as $index => $option ) {
+			$this->bp::factory()->xprofile_field->create(
+				array(
+					'field_group_id' => $this->group_id,
+					'parent_id'      => $field_id,
+					'type'           => 'option',
+					'name'           => $option,
+					'option_order'   => $index + 1,
+				)
+			);
+		}
+
+		wp_set_current_user( $this->user );
+
+		$request = new WP_REST_Request( 'PUT', sprintf( $this->endpoint_url . '/%d', $field_id ) );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'name', 'Favorite color' );
+		$response = $this->server->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+
+		$field = new BP_XProfile_Field( $field_id );
+
+		$this->assertSame( 'Favorite color', $field->name );
+		$this->assertSame( array( 'Red', 'Green', 'Blue' ), wp_list_pluck( $field->get_children( true ), 'name' ) );
+	}
+
 	public function test_update_item_invalid_id() {
 		wp_set_current_user( $this->user );
 

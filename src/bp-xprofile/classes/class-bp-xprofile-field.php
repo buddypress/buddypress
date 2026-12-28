@@ -511,18 +511,6 @@ class BP_XProfile_Field {
 				$this->id = $wpdb->insert_id;
 			}
 
-			// Only do this if we are editing an existing field.
-			if ( ! $is_new_field ) {
-
-				/**
-				 * Remove any radio or dropdown options for this
-				 * field. They will be re-added if needed.
-				 * This stops orphan options if the user changes a
-				 * field from a radio button field to a text box.
-				 */
-				$this->delete_children();
-			}
-
 			/**
 			 * Check to see if this is a field with child options.
 			 * We need to add the options to the db, if it is.
@@ -539,6 +527,7 @@ class BP_XProfile_Field {
 				 * Filters the submitted field option value before saved.
 				 *
 				 * @since 1.5.0
+				 * @since 15.0.0 An empty value keeps the existing options of the field.
 				 *
 				 * @param string $post_option Submitted option value.
 				 * @param string $type        Current field type being saved for.
@@ -557,6 +546,12 @@ class BP_XProfile_Field {
 
 				$counter = 1;
 				if ( ! empty( $options ) ) {
+
+					// The submitted options replace the existing ones.
+					if ( ! $is_new_field ) {
+						$this->delete_children();
+					}
+
 					foreach ( (array) $options as $option_key => $option_value ) {
 						$is_default = 0;
 
@@ -577,7 +572,18 @@ class BP_XProfile_Field {
 
 						++$counter;
 					}
+
+					// Keep the existing options in the same group as the field.
+				} elseif ( ! $is_new_field ) {
+					$wpdb->update( $bp->profile->table_name_fields, array( 'group_id' => $this->group_id ), array( 'parent_id' => $this->id ), '%d', '%d' );
+
+					$option_ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$bp->profile->table_name_fields} WHERE parent_id = %d", $this->id ) );
+					array_map( 'bp_xprofile_clear_field_cache', $option_ids );
 				}
+
+				// Remove orphan options if the field type changed, e.g. from a radio button field to a text box.
+			} elseif ( ! $is_new_field ) {
+				$this->delete_children();
 			}
 
 			/**
