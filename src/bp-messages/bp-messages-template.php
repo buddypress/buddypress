@@ -1024,7 +1024,7 @@ function bp_messages_username_value() {
 	 * @return string
 	 */
 	function bp_get_messages_username_value() {
-		if ( isset( $_COOKIE['bp_messages_send_to'] ) ) {
+		if ( isset( $_COOKIE['bp_messages_send_to'] ) && is_string( $_COOKIE['bp_messages_send_to'] ) ) {
 
 			/**
 			 * Filters the default username for the recipient box.
@@ -1037,7 +1037,7 @@ function bp_messages_username_value() {
 			 * @param string $value Default user name.
 			 */
 			return apply_filters( 'bp_get_messages_username_value', $_COOKIE['bp_messages_send_to'] );
-		} elseif ( isset( $_GET['r'] ) && ! isset( $_COOKIE['bp_messages_send_to'] ) ) {
+		} elseif ( isset( $_GET['r'] ) && is_string( $_GET['r'] ) && ! isset( $_COOKIE['bp_messages_send_to'] ) ) {
 			/** This filter is documented in bp-messages/bp-messages-template.php */
 			return apply_filters( 'bp_get_messages_username_value', $_GET['r'] );
 		}
@@ -1774,9 +1774,9 @@ function bp_message_get_recipient_usernames() {
 
 		// Sanitized in bp-messages-filters.php.
 		$recipients = '';
-		if ( isset( $_GET['r'] ) && $_GET['r'] ) {
+		if ( isset( $_GET['r'] ) && is_string( $_GET['r'] ) && $_GET['r'] ) {
 			$recipients = $_GET['r'];
-		} elseif ( isset( $_COOKIE['bp_messages_send_to'] ) && $_COOKIE['bp_messages_send_to'] ) {
+		} elseif ( isset( $_COOKIE['bp_messages_send_to'] ) && is_string( $_COOKIE['bp_messages_send_to'] ) && $_COOKIE['bp_messages_send_to'] ) {
 			$recipients = $_COOKIE['bp_messages_send_to'];
 		}
 

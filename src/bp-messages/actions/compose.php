@@ -46,7 +46,7 @@ function bp_messages_action_create_message() {
 	}
 
 	// Calculate whether some required vars are missing.
-	$needed_keys    = array_intersect_key( $_POST, $required_vars );
+	$needed_keys    = array_filter( array_intersect_key( $_POST, $required_vars ), 'is_string' );
 	$needs_feedback = count( array_filter( $needed_keys ) ) !== count( $required_vars );
 
 	// Prevent notice errors.
@@ -108,7 +108,7 @@ function bp_messages_action_create_message() {
 
 		// Filter recipients into the format we need - array( 'username/userid', 'username/userid' ).
 		$autocomplete_recipients = array();
-		if ( isset( $_POST['send-to-input'] ) && $_POST['send-to-input'] ) {
+		if ( isset( $_POST['send-to-input'] ) && is_string( $_POST['send-to-input'] ) && $_POST['send-to-input'] ) {
 			$autocomplete_recipients = (array) explode( ',', $_POST['send-to-input'] );
 		}
 
