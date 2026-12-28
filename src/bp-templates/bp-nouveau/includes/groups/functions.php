@@ -225,7 +225,7 @@ function bp_nouveau_prepare_group_potential_invites_for_js( $user ) {
 
 	$response = array(
 		'id'         => intval( $user->ID ),
-		'name'       => $user->display_name,
+		'name'       => html_entity_decode( $user->display_name, ENT_QUOTES, get_bloginfo( 'charset' ) ), // Escaped in the JS templates.
 		'avatar'     => htmlspecialchars_decode(
 			bp_core_fetch_avatar(
 				array(
