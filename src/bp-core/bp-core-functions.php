@@ -464,12 +464,13 @@ function bp_sanitize_pagination_arg( $page_arg = '', $page = 1 ) {
  * Everything else becomes 'ASC'.
  *
  * @since 1.8.0
+ * @since 15.0.0 Values that are not strings are treated as an empty string.
  *
  * @param string $order Optional. The 'order' string, as passed to the SQL constructor.
  * @return string The sanitized value 'DESC' or 'ASC'.
  */
 function bp_esc_sql_order( $order = '' ) {
-	$order = strtoupper( trim( $order ) );
+	$order = is_string( $order ) ? strtoupper( trim( $order ) ) : '';
 	return 'DESC' === $order ? 'DESC' : 'ASC';
 }
 

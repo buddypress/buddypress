@@ -208,7 +208,7 @@ class BP_Notifications_Template {
 		);
 
 		// Sort order direction.
-		if ( ! empty( $_GET['sort_order'] ) ) {
+		if ( ! empty( $_GET['sort_order'] ) && is_string( $_GET['sort_order'] ) ) {
 			$r['sort_order'] = $_GET['sort_order'];
 		}
 
