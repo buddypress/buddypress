@@ -76,6 +76,13 @@ function bp_core_screen_signup() {
 		 */
 		do_action( 'bp_signup_pre_validate' );
 
+		// Treat non-string account details as missing values.
+		foreach ( array( 'signup_username', 'signup_email' ) as $account_field ) {
+			if ( isset( $_POST[ $account_field ] ) && ! is_string( $_POST[ $account_field ] ) ) {
+				$_POST[ $account_field ] = '';
+			}
+		}
+
 		// Check the base account details for problems.
 		$account_details = bp_core_validate_user_signup( $_POST['signup_username'], $_POST['signup_email'] );
 
@@ -159,7 +166,7 @@ function bp_core_screen_signup() {
 					// Trim post fields.
 					if ( isset( $_POST[ 'field_' . $field_id ] ) ) {
 						if ( is_array( $_POST[ 'field_' . $field_id ] ) ) {
-							$_POST[ 'field_' . $field_id ] = array_map( 'trim', $_POST[ 'field_' . $field_id ] );
+							$_POST[ 'field_' . $field_id ] = array_map( 'trim', array_filter( $_POST[ 'field_' . $field_id ], 'is_string' ) );
 						} else {
 							$_POST[ 'field_' . $field_id ] = trim( $_POST[ 'field_' . $field_id ] );
 						}
