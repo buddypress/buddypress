@@ -836,8 +836,9 @@ class BP_Groups_REST_Controller extends WP_REST_Controller {
 	 * @return stdClass|WP_Error
 	 */
 	protected function prepare_item_for_database( $request ) {
-		$schema = $this->get_item_schema();
-		$group  = $this->get_group_object( $request );
+		$schema       = $this->get_item_schema();
+		$group        = $this->get_group_object( $request );
+		$current_slug = isset( $group->slug ) ? $group->slug : '';
 
 		if ( isset( $group->id ) && $group->id ) {
 			$prepared_group = $group;
@@ -854,14 +855,14 @@ class BP_Groups_REST_Controller extends WP_REST_Controller {
 		if ( ! empty( $schema['properties']['creator_id'] ) && ! empty( $request->get_param( 'creator_id' ) ) ) {
 			$prepared_group->creator_id = (int) $request->get_param( 'creator_id' );
 
-			// Fallback on the current user otherwise.
-		} else {
+			// Fallback on the current user when creating a group.
+		} elseif ( empty( $group->id ) ) {
 			$prepared_group->creator_id = bp_loggedin_user_id();
 		}
 
 		// Group Slug.
 		if ( ! empty( $schema['properties']['slug'] ) && ! empty( $request->get_param( 'slug' ) ) ) {
-			$prepared_group->slug = $request->get_param( 'slug' );
+			$prepared_group->slug = sanitize_title( esc_attr( $request->get_param( 'slug' ) ) );
 		}
 
 		// Group Name.
@@ -870,7 +871,7 @@ class BP_Groups_REST_Controller extends WP_REST_Controller {
 		}
 
 		// Do additional checks for the Group's slug.
-		if ( WP_REST_Server::CREATABLE === $request->get_method() || ( isset( $group->slug ) && isset( $prepared_group->slug ) && $group->slug !== $prepared_group->slug ) ) {
+		if ( empty( $group->id ) || $current_slug !== $prepared_group->slug ) {
 			// Fallback on the group name if the slug is not defined.
 			if ( ! isset( $prepared_group->slug ) && ! isset( $group->slug ) ) {
 				$prepared_group->slug = $prepared_group->name;
