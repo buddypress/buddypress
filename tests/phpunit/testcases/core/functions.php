@@ -25,6 +25,35 @@ class BP_Tests_Core_Functions extends BP_UnitTestCase {
 		$this->assertSame( 'ASC', bp_esc_sql_order( 'In ur base killin ur d00dz' ) );
 	}
 
+	/**
+	 * Values that are not strings must not cause a fatal error and fall back to ASC.
+	 *
+	 * @see https://buddypress.trac.wordpress.org/ticket/9381
+	 *
+	 * @dataProvider non_string_order_provider
+	 *
+	 * @param mixed $order A value that is not a string.
+	 * @return void
+	 */
+	public function test_bp_esc_sql_order_non_string( $order ) {
+		$this->assertSame( 'ASC', bp_esc_sql_order( $order ) );
+	}
+
+	/**
+	 * Data provider for test_bp_esc_sql_order_non_string().
+	 *
+	 * @return array[]
+	 */
+	public function non_string_order_provider() {
+		return array(
+			'array'        => array( array( 'DESC' ) ),
+			'nested array' => array( array( array( 'DESC' ) ) ),
+			'null'         => array( null ),
+			'false'        => array( false ),
+			'integer'      => array( 1 ),
+		);
+	}
+
 	public function test_bp_core_time_since_years_months() {
 		$now = time();
 		$then = $now - ( 3 * YEAR_IN_SECONDS ) - ( 3 * 30 * DAY_IN_SECONDS );
