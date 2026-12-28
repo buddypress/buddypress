@@ -53,6 +53,84 @@ class BP_Tests_BP_XProfile_Field_TestCases extends BP_UnitTestCase {
 		unset( $_POST['checkbox_option'] );
 	}
 
+	/**
+	 * Creates a radio button field with the options Red and Green.
+	 *
+	 * @return int The field ID.
+	 */
+	protected function create_field_with_options() {
+		$_POST['radio_option'] = array(
+			1 => 'Red',
+			2 => 'Green',
+		);
+
+		$field_id = self::factory()->xprofile_field->create(
+			array(
+				'field_group_id' => self::factory()->xprofile_group->create(),
+				'type'           => 'radio',
+			)
+		);
+
+		unset( $_POST['radio_option'] );
+
+		return $field_id;
+	}
+
+	/**
+	 * @ticket 9377
+	 */
+	public function test_save_should_keep_options_when_none_are_submitted() {
+		$field = new BP_XProfile_Field( $this->create_field_with_options() );
+		$field->save();
+
+		$this->assertSame( array( 'Red', 'Green' ), wp_list_pluck( $field->get_children( true ), 'name' ) );
+	}
+
+	/**
+	 * @ticket 9377
+	 */
+	public function test_save_should_keep_options_when_the_field_moves_to_another_group() {
+		$field           = new BP_XProfile_Field( $this->create_field_with_options() );
+		$field->group_id = self::factory()->xprofile_group->create();
+		$field->save();
+
+		$this->assertSame( array( 'Red', 'Green' ), wp_list_pluck( $field->get_children( true ), 'name' ) );
+	}
+
+	/**
+	 * @ticket 9377
+	 */
+	public function test_save_should_replace_options_with_the_submitted_ones() {
+		$field = new BP_XProfile_Field( $this->create_field_with_options() );
+
+		$_POST['radio_option'] = array( 1 => 'Blue' );
+		$field->save();
+		unset( $_POST['radio_option'] );
+
+		$this->assertSame( array( 'Blue' ), wp_list_pluck( $field->get_children( true ), 'name' ) );
+	}
+
+	/**
+	 * @ticket 9377
+	 */
+	public function test_save_should_delete_options_when_the_new_type_has_none() {
+		$field_id = $this->create_field_with_options();
+
+		xprofile_insert_field(
+			array(
+				'field_id'       => $field_id,
+				'field_group_id' => ( new BP_XProfile_Field( $field_id ) )->group_id,
+				'type'           => 'textbox',
+				'name'           => 'Favorite color',
+			)
+		);
+
+		$field = new BP_XProfile_Field( $field_id );
+
+		$this->assertSame( 'textbox', $field->type );
+		$this->assertSame( array(), $field->get_children( true ) );
+	}
+
 	public function test_admin_validate_zero_field_name() {
 
 		// Mock POST global values
