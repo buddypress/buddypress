@@ -819,6 +819,42 @@ Bar!';
 		$this->assertFalse( bp_xprofile_is_richtext_enabled_for_field( $f ) );
 	}
 
+	/**
+	 * @ticket BP9294
+	 */
+	public function test_xprofile_get_field_data_should_keep_rich_text_tags_of_a_rich_text_field() {
+		$g = self::factory()->xprofile_group->create();
+		$f = self::factory()->xprofile_field->create(
+			array(
+				'field_group_id' => $g,
+				'type'           => 'textarea',
+			)
+		);
+		$u = self::factory()->user->create();
+
+		xprofile_set_field_data( $f, $u, '<ul><li>One</li></ul>' );
+
+		$this->assertSame( '<ul><li>One</li></ul>', xprofile_get_field_data( $f, $u ) );
+	}
+
+	/**
+	 * @ticket BP9294
+	 */
+	public function test_xprofile_get_field_data_should_remove_rich_text_tags_of_other_fields() {
+		$g = self::factory()->xprofile_group->create();
+		$f = self::factory()->xprofile_field->create(
+			array(
+				'field_group_id' => $g,
+				'type'           => 'textbox',
+			)
+		);
+		$u = self::factory()->user->create();
+
+		xprofile_set_field_data( $f, $u, '<ul><li>One</li></ul>' );
+
+		$this->assertSame( 'One', xprofile_get_field_data( $f, $u ) );
+	}
+
 	public function test_bp_get_field_css_class_empty_param() {
 		// Fake the global
 		global $profile_template;

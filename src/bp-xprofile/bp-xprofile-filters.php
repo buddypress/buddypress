@@ -196,7 +196,7 @@ function xprofile_sanitize_data_value_before_display( $value, $type, $field_id )
  * @param int    $field_id Field ID.
  */
 function xprofile_sanitize_data_value_before_display_from_get_field_data( $value, $field_id ) {
-	return xprofile_filter_kses( $value, $field_id );
+	return xprofile_filter_kses( $value, null, $field_id );
 }
 
 /**
