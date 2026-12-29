@@ -520,4 +520,69 @@ class BP_Tests_Activity_Notifications extends BP_UnitTestCase {
 		remove_filter( 'bp_disable_blogforum_comments', '__return_false' );
 		remove_filter( 'comment_flood_filter', '__return_false' );
 	}
+
+	/**
+	 * @ticket BP9383
+	 */
+	public function test_bp_activity_at_message_notification_with_a_notification_of_another_component_for_the_same_item_id() {
+		$a = self::factory()->activity->create(
+			array(
+				'user_id'   => $this->u1,
+				'component' => 'activity',
+				'type'      => 'activity_update',
+			)
+		);
+
+		// A notification of another component whose item ID has the same value.
+		bp_notifications_add_notification(
+			array(
+				'user_id'          => $this->u2,
+				'item_id'          => $a,
+				'component_name'   => 'friends',
+				'component_action' => 'friendship_accepted',
+			)
+		);
+
+		bp_activity_at_message_notification( $a, $this->u2 );
+
+		$notifications = BP_Notifications_Notification::get(
+			array(
+				'user_id'          => $this->u2,
+				'component_name'   => 'activity',
+				'component_action' => 'new_at_mention',
+			)
+		);
+
+		$this->assertSame( array( $a ), wp_list_pluck( $notifications, 'item_id' ) );
+	}
+
+	/**
+	 * @ticket BP9383
+	 */
+	public function test_bp_activity_at_message_notification_only_once_for_the_same_activity() {
+		$a = self::factory()->activity->create(
+			array(
+				'user_id'   => $this->u1,
+				'component' => 'activity',
+				'type'      => 'activity_update',
+			)
+		);
+
+		$sent = did_action( 'bp_activity_sent_mention_email' );
+
+		bp_activity_at_message_notification( $a, $this->u2 );
+		bp_activity_at_message_notification( $a, $this->u2 );
+
+		$notifications = BP_Notifications_Notification::get(
+			array(
+				'user_id'        => $this->u2,
+				'component_name' => 'activity',
+			)
+		);
+
+		$this->assertSame( array( $a ), wp_list_pluck( $notifications, 'item_id' ) );
+
+		// The second call doesn't send the mention email again.
+		$this->assertSame( $sent + 1, did_action( 'bp_activity_sent_mention_email' ) );
+	}
 }
