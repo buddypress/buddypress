@@ -568,6 +568,8 @@ class BP_Tests_Activity_Notifications extends BP_UnitTestCase {
 			)
 		);
 
+		$sent = did_action( 'bp_activity_sent_mention_email' );
+
 		bp_activity_at_message_notification( $a, $this->u2 );
 		bp_activity_at_message_notification( $a, $this->u2 );
 
@@ -579,5 +581,8 @@ class BP_Tests_Activity_Notifications extends BP_UnitTestCase {
 		);
 
 		$this->assertSame( array( $a ), wp_list_pluck( $notifications, 'item_id' ) );
+
+		// The second call doesn't send the mention email again.
+		$this->assertSame( $sent + 1, did_action( 'bp_activity_sent_mention_email' ) );
 	}
 }
