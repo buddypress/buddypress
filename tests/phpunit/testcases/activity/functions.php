@@ -1882,4 +1882,117 @@ Bar!';
 
 		$this->assertSame( 5, (int) $count_activities['total'] );
 	}
+
+	/**
+	 * @ticket BP9385
+	 */
+	public function test_bp_activity_delete_should_remove_the_latest_update_when_another_user_deletes_it() {
+		$u1 = self::factory()->user->create();
+		$u2 = self::factory()->user->create( array( 'role' => 'administrator' ) );
+
+		$this->set_current_user( $u1 );
+		$a1 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Foo',
+			)
+		);
+
+		$this->set_current_user( $u2 );
+		bp_activity_delete( array( 'id' => $a1 ) );
+
+		$this->assertSame( '', bp_get_user_meta( $u1, 'bp_latest_update', true ) );
+	}
+
+	/**
+	 * @ticket BP9385
+	 */
+	public function test_bp_activity_delete_should_remove_the_latest_update_when_its_type_was_changed() {
+		$u1 = self::factory()->user->create();
+
+		$this->set_current_user( $u1 );
+		$a1 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Foo',
+			)
+		);
+
+		$activity       = new BP_Activity_Activity( $a1 );
+		$activity->type = 'custom_update';
+		$activity->save();
+
+		bp_activity_delete( array( 'id' => $a1 ) );
+
+		$this->assertSame( '', bp_get_user_meta( $u1, 'bp_latest_update', true ) );
+	}
+
+	/**
+	 * @ticket BP9385
+	 */
+	public function test_bp_activity_delete_should_keep_the_latest_update_when_another_update_is_deleted() {
+		$u1 = self::factory()->user->create();
+		$this->set_current_user( $u1 );
+
+		$a1 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Foo',
+			)
+		);
+		$a2 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Bar',
+			)
+		);
+
+		bp_activity_delete( array( 'id' => $a1 ) );
+
+		$latest_update = bp_get_user_meta( $u1, 'bp_latest_update', true );
+		$this->assertSame( $a2, $latest_update['id'] );
+	}
+
+	/**
+	 * @ticket BP9385
+	 */
+	public function test_bp_activity_mark_as_spam_should_remove_the_latest_update() {
+		$u1 = self::factory()->user->create();
+		$u2 = self::factory()->user->create( array( 'role' => 'administrator' ) );
+
+		$this->set_current_user( $u1 );
+		$a1 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Foo',
+			)
+		);
+
+		$this->set_current_user( $u2 );
+		$activity = new BP_Activity_Activity( $a1 );
+		bp_activity_mark_as_spam( $activity );
+		$activity->save();
+
+		$this->assertSame( '', bp_get_user_meta( $u1, 'bp_latest_update', true ) );
+	}
+
+	/**
+	 * @ticket BP9385
+	 */
+	public function test_bp_activity_post_update_should_save_the_latest_update_of_the_author() {
+		$u1 = self::factory()->user->create();
+		$u2 = self::factory()->user->create( array( 'role' => 'administrator' ) );
+
+		$this->set_current_user( $u2 );
+		$a1 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Foo',
+			)
+		);
+
+		$latest_update = bp_get_user_meta( $u1, 'bp_latest_update', true );
+		$this->assertSame( $a1, $latest_update['id'] );
+		$this->assertSame( '', bp_get_user_meta( $u2, 'bp_latest_update', true ) );
+	}
 }

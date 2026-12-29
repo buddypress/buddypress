@@ -2254,7 +2254,7 @@ function bp_activity_post_update( $args = '' ) {
 
 	// Add this update to the "latest update" usermeta so it can be fetched anywhere.
 	bp_update_user_meta(
-		bp_loggedin_user_id(),
+		$r['user_id'],
 		'bp_latest_update',
 		array(
 			'id'      => $activity_id,
@@ -3082,18 +3082,6 @@ function bp_activity_delete( $args = '' ) {
 		return false;
 	}
 
-	// Check if the user's latest update has been deleted.
-	$user_id = empty( $args['user_id'] )
-		? bp_loggedin_user_id()
-		: $args['user_id'];
-
-	$latest_update = bp_get_user_meta( $user_id, 'bp_latest_update', true );
-	if ( ! empty( $latest_update ) ) {
-		if ( in_array( (int) $latest_update['id'], (array) $activity_ids_deleted, true ) ) {
-			bp_delete_user_meta( $user_id, 'bp_latest_update' );
-		}
-	}
-
 	/**
 	 * Fires after the activity item has been deleted.
 	 *
@@ -3701,6 +3689,31 @@ function bp_activity_user_can_mark_spam() {
 }
 
 /**
+ * Clear the latest update of a member when that update is deleted or marked as spam.
+ *
+ * @since 15.0.0
+ *
+ * @param array $activities Array of deleted or spammed activity items.
+ */
+function bp_activity_delete_latest_update( $activities ) {
+	$activities = (array) $activities;
+	if ( ! $activities ) {
+		return;
+	}
+
+	// Load the meta of all authors at once, for example when a group is deleted.
+	update_meta_cache( 'user', array_unique( wp_list_pluck( $activities, 'user_id' ) ) );
+
+	foreach ( $activities as $activity ) {
+		$latest_update = bp_get_user_meta( $activity->user_id, 'bp_latest_update', true );
+		if ( ! empty( $latest_update['id'] ) && (int) $activity->id === (int) $latest_update['id'] ) {
+			bp_delete_user_meta( $activity->user_id, 'bp_latest_update' );
+		}
+	}
+}
+add_action( 'bp_activity_after_delete', 'bp_activity_delete_latest_update' );
+
+/**
  * Mark an activity item as spam.
  *
  * @since 1.6.0
@@ -3716,6 +3729,9 @@ function bp_activity_mark_as_spam( &$activity, $source = 'by_a_person' ) {
 	$bp = buddypress();
 
 	$activity->is_spam = 1;
+
+	// A spammed update can't be the latest update of its author.
+	bp_activity_delete_latest_update( array( $activity ) );
 
 	// Clear the activity stream first page cache.
 	wp_cache_delete( 'bp_activity_sitewide_front', 'bp' );
