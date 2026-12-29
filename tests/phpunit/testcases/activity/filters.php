@@ -141,6 +141,57 @@ class BP_Tests_Activity_Filters extends BP_UnitTestCase {
 	/**
 	 * @ticket BP9384
 	 */
+	public function test_bp_activity_mentions_should_end_a_url_at_a_non_breaking_space() {
+		$u1 = self::factory()->user->create(
+			array(
+				'user_login'    => 'bert',
+				'user_nicename' => 'bert',
+			)
+		);
+
+		$this->assertSame( array( $u1 => 'bert' ), bp_activity_find_mentions( 'Read https://example.org/post&nbsp;@bert' ) );
+		$this->assertSame( array( $u1 => 'bert' ), bp_activity_find_mentions( 'Read https://example.org/post&#160;@bert' ) );
+		$this->assertSame( array( $u1 => 'bert' ), bp_activity_find_mentions( 'Read https://example.org/post&#xA0;@bert' ) );
+		$this->assertSame( array( $u1 => 'bert' ), bp_activity_find_mentions( "Read https://example.org/post\u{00A0}@bert" ) );
+		$this->assertFalse( bp_activity_find_mentions( 'Read https://example.org/?a=1&b=@bert' ) );
+
+		$text     = 'Read https://example.org/post&nbsp;@bert and https://example.org/?a=1&b=@bert';
+		$expected = sprintf(
+			"Read https://example.org/post&nbsp;<a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert</a> and https://example.org/?a=1&b=@bert",
+			bp_members_get_user_url( $u1 )
+		);
+
+		$this->assertSame( $expected, bp_activity_at_name_filter( $text ) );
+	}
+
+	/**
+	 * @ticket BP9384
+	 */
+	public function test_bp_activity_at_name_filter_should_keep_the_content_when_the_pattern_fails() {
+		self::factory()->user->create(
+			array(
+				'user_login'    => 'nbspguard',
+				'user_nicename' => 'nbspguard',
+			)
+		);
+
+		// With a low backtrack limit, a URL with many ampersands makes the pattern fail.
+		$limit = ini_get( 'pcre.backtrack_limit' );
+		ini_set( 'pcre.backtrack_limit', '100' );
+
+		$text = 'Hi @nbspguard see @xhttps://example.org/?' . str_repeat( 'a=1&amp;', 200 );
+		try {
+			$filtered = bp_activity_at_name_filter( $text );
+		} finally {
+			ini_set( 'pcre.backtrack_limit', $limit );
+		}
+
+		$this->assertSame( $text, $filtered );
+	}
+
+	/**
+	 * @ticket BP9384
+	 */
 	public function test_bp_activity_at_name_filter_updates_should_not_link_a_mention_again() {
 		$u1 = self::factory()->user->create();
 		self::factory()->user->create(
