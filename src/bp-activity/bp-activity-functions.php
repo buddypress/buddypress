@@ -89,7 +89,8 @@ function bp_activity_maybe_load_mentions_scripts() {
  */
 function bp_activity_find_mentions( $content ) {
 
-	$pattern = '/[@]+([A-Za-z0-9-_\.@]+)\b/';
+	// Names inside HTML tags and URLs are not mentions.
+	$pattern = '~(?i:<[^>]*>|(?:https?://|\bwww\.)[^\s<]+)(*SKIP)(*F)|[@]+([A-Za-z0-9-_\.@]+)\b~';
 	preg_match_all( $pattern, $content, $usernames );
 
 	// Make sure there's only one instance of each username.

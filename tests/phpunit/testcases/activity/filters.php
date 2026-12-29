@@ -53,4 +53,92 @@ class BP_Tests_Activity_Filters extends BP_UnitTestCase {
 		$at_name_in_mailto_final = sprintf( 'Send messages to <a class=\'bp-suggestions-mention\' href=\'%s\' rel=\'nofollow\'>@%s</a> <a href=\'mail@%s.com\'>Foo Bar Baz</a>. Please CC <a href=\'http://twitter.com/%s\'>@%s</a>.', $u1_domain, $u1_mention_name, $u1_mention_name, $u2_mention_name, $u2_mention_name );
 		$this->assertSame( $at_name_in_mailto_final, bp_activity_at_name_filter( $at_name_in_mailto ) );
 	}
+
+	/**
+	 * @ticket BP9384
+	 */
+	public function test_bp_activity_at_name_filter_should_not_link_a_name_that_starts_a_hyphenated_name() {
+		$u1 = self::factory()->user->create(
+			array(
+				'user_login'    => 'bert',
+				'user_nicename' => 'bert',
+			)
+		);
+		$u2 = self::factory()->user->create(
+			array(
+				'user_login'    => 'bert-smith',
+				'user_nicename' => 'bert-smith',
+			)
+		);
+
+		$expected = sprintf(
+			"Hi <a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert</a> and <a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert-smith</a>",
+			bp_members_get_user_url( $u1 ),
+			bp_members_get_user_url( $u2 )
+		);
+
+		$this->assertSame( $expected, bp_activity_at_name_filter( 'Hi @bert and @bert-smith' ) );
+	}
+
+	/**
+	 * @ticket BP9384
+	 */
+	public function test_bp_activity_at_name_filter_should_not_link_names_in_urls_or_tags() {
+		$u1 = self::factory()->user->create(
+			array(
+				'user_login'    => 'bert',
+				'user_nicename' => 'bert',
+			)
+		);
+
+		$text     = 'Read https://medium.com/@bert/post-1 and www.youtube.com/@bert <img src="https://cdn.example.org/@bert/a.jpg" alt="" /> <a href="https://www.youtube.com/@bert">channel</a> <A HREF="https://example.org">@bert</A> by @bert';
+		$expected = sprintf(
+			"Read https://medium.com/@bert/post-1 and www.youtube.com/@bert <img src=\"https://cdn.example.org/@bert/a.jpg\" alt=\"\" /> <a href=\"https://www.youtube.com/@bert\">channel</a> <A HREF=\"https://example.org\">@bert</A> by <a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert</a>",
+			bp_members_get_user_url( $u1 )
+		);
+
+		$this->assertSame( $expected, bp_activity_at_name_filter( $text ) );
+	}
+
+	/**
+	 * @ticket BP9384
+	 */
+	public function test_bp_activity_find_mentions_should_ignore_names_in_urls_or_tags() {
+		$u1 = self::factory()->user->create(
+			array(
+				'user_login'    => 'bert',
+				'user_nicename' => 'bert',
+			)
+		);
+
+		$this->assertFalse( bp_activity_find_mentions( 'Read https://medium.com/@bert/post-1 and WWW.youtube.com/@bert <IMG SRC="https://cdn.example.org/@bert/a.jpg" alt="" />' ) );
+		$this->assertSame( array( $u1 => 'bert' ), bp_activity_find_mentions( 'Read https://medium.com/@bert/post-1 by @bert' ) );
+	}
+
+	/**
+	 * @ticket BP9384
+	 */
+	public function test_bp_activity_at_name_filter_updates_should_not_link_a_mention_again() {
+		$u1 = self::factory()->user->create();
+		self::factory()->user->create(
+			array(
+				'user_login'    => 'bert',
+				'user_nicename' => 'bert',
+			)
+		);
+
+		$activity_id = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Hi @bert',
+			)
+		);
+
+		$activity = new BP_Activity_Activity( $activity_id );
+		$activity->save();
+
+		$activity = new BP_Activity_Activity( $activity_id );
+
+		$this->assertSame( 1, substr_count( $activity->content, '<a ' ) );
+	}
 }
