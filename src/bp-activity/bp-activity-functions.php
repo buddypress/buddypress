@@ -3823,7 +3823,10 @@ function bp_activity_at_message_notification( $activity_id, $receiver_user_id ) 
 
 	// Don't leave multiple notifications for the same activity item.
 	foreach ( $notifications as $notification ) {
-		if ( (int) $activity_id === (int) $notification->item_id ) {
+		if (
+			buddypress()->activity->id === $notification->component_name
+			&& (int) $activity_id === (int) $notification->item_id
+		) {
 			return;
 		}
 	}
