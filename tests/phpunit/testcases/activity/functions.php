@@ -1907,6 +1907,29 @@ Bar!';
 	/**
 	 * @ticket BP9385
 	 */
+	public function test_bp_activity_delete_should_remove_the_latest_update_when_its_type_was_changed() {
+		$u1 = self::factory()->user->create();
+
+		$this->set_current_user( $u1 );
+		$a1 = bp_activity_post_update(
+			array(
+				'user_id' => $u1,
+				'content' => 'Foo',
+			)
+		);
+
+		$activity       = new BP_Activity_Activity( $a1 );
+		$activity->type = 'custom_update';
+		$activity->save();
+
+		bp_activity_delete( array( 'id' => $a1 ) );
+
+		$this->assertSame( '', bp_get_user_meta( $u1, 'bp_latest_update', true ) );
+	}
+
+	/**
+	 * @ticket BP9385
+	 */
 	public function test_bp_activity_delete_should_keep_the_latest_update_when_another_update_is_deleted() {
 		$u1 = self::factory()->user->create();
 		$this->set_current_user( $u1 );

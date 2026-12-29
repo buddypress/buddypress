@@ -3696,22 +3696,15 @@ function bp_activity_user_can_mark_spam() {
  * @param array $activities Array of deleted or spammed activity items.
  */
 function bp_activity_delete_latest_update( $activities ) {
-	$updates = array();
-	foreach ( (array) $activities as $activity ) {
-		// Only activity updates are saved as the latest update of a member.
-		if ( 'activity_update' === $activity->type ) {
-			$updates[] = $activity;
-		}
-	}
-
-	if ( ! $updates ) {
+	$activities = (array) $activities;
+	if ( ! $activities ) {
 		return;
 	}
 
 	// Load the meta of all authors at once, for example when a group is deleted.
-	update_meta_cache( 'user', array_unique( wp_list_pluck( $updates, 'user_id' ) ) );
+	update_meta_cache( 'user', array_unique( wp_list_pluck( $activities, 'user_id' ) ) );
 
-	foreach ( $updates as $activity ) {
+	foreach ( $activities as $activity ) {
 		$latest_update = bp_get_user_meta( $activity->user_id, 'bp_latest_update', true );
 		if ( ! empty( $latest_update['id'] ) && (int) $activity->id === (int) $latest_update['id'] ) {
 			bp_delete_user_meta( $activity->user_id, 'bp_latest_update' );
