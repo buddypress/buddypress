@@ -83,6 +83,29 @@ class BP_Tests_Activity_Filters extends BP_UnitTestCase {
 	/**
 	 * @ticket BP9384
 	 */
+	public function test_bp_activity_at_name_filter_should_not_link_a_name_followed_by_hyphens_or_dots() {
+		add_filter( 'bp_is_username_compatibility_mode', '__return_true' );
+
+		$u1 = self::factory()->user->create( array( 'user_login' => 'bert' ) );
+		$u2 = self::factory()->user->create( array( 'user_login' => 'bert--smith' ) );
+		$u3 = self::factory()->user->create( array( 'user_login' => 'bert.jones' ) );
+
+		$expected = sprintf(
+			"Hi <a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert</a>, <a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert--smith</a> and <a class='bp-suggestions-mention' href='%s' rel='nofollow'>@bert.jones</a>.",
+			bp_members_get_user_url( $u1 ),
+			bp_members_get_user_url( $u2 ),
+			bp_members_get_user_url( $u3 )
+		);
+		$filtered = bp_activity_at_name_filter( 'Hi @bert, @bert--smith and @bert.jones.' );
+
+		remove_filter( 'bp_is_username_compatibility_mode', '__return_true' );
+
+		$this->assertSame( $expected, $filtered );
+	}
+
+	/**
+	 * @ticket BP9384
+	 */
 	public function test_bp_activity_at_name_filter_should_not_link_names_in_urls_or_tags() {
 		$u1 = self::factory()->user->create(
 			array(

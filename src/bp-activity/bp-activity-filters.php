@@ -265,9 +265,9 @@ function bp_activity_at_name_filter( $content ) {
 	}
 
 	// Linkify the mentions with the username. Links, tags and URLs are skipped, and so
-	// are longer names that continue with a hyphen, like `@name-other`.
+	// are longer names that continue with hyphens or dots, like `@name-other`.
 	foreach ( (array) $usernames as $user_id => $username ) {
-		$content = preg_replace( '~(?i:<a\b.*?</a>|<[^>]*>|(?:https?://|\bwww\.)[^\s<]+)(*SKIP)(*F)|@' . preg_quote( $username, '~' ) . '\b(?!-\w)~s', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $content );
+		$content = preg_replace( '~(?i:<a\b.*?</a>|<[^>]*>|(?:https?://|\bwww\.)[^\s<]+)(*SKIP)(*F)|@' . preg_quote( $username, '~' ) . '\b(?![-.]+\w)~s', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $content );
 	}
 
 	// Put everything back.
@@ -308,7 +308,7 @@ function bp_activity_at_name_filter_updates( $activity ) {
 	if ( ! empty( $usernames ) ) {
 		// Replace @mention text with userlinks, skipping links, tags, URLs and longer names.
 		foreach ( (array) $usernames as $user_id => $username ) {
-			$activity->content = preg_replace( '~(?i:<a\b.*?</a>|<[^>]*>|(?:https?://|\bwww\.)[^\s<]+)(*SKIP)(*F)|@' . preg_quote( $username, '~' ) . '\b(?!-\w)~s', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $activity->content );
+			$activity->content = preg_replace( '~(?i:<a\b.*?</a>|<[^>]*>|(?:https?://|\bwww\.)[^\s<]+)(*SKIP)(*F)|@' . preg_quote( $username, '~' ) . '\b(?![-.]+\w)~s', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $activity->content );
 		}
 
 		// Add our hook to send @mention emails after the activity item is saved.
