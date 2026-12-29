@@ -264,9 +264,15 @@ function bp_activity_at_name_filter( $content ) {
 		}
 	}
 
-	// Linkify the mentions with the username.
+	// Linkify the mentions with the username. Links, tags and URLs are skipped, and so
+	// are longer names that continue with hyphens or dots, like `@name-other`.
 	foreach ( (array) $usernames as $user_id => $username ) {
-		$content = preg_replace( '/(@' . $username . '\b)/', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $content );
+		$linked = preg_replace( '~(?i:<a\b.*?</a>|<[^>]*>|(?:https?://|\bwww\.)(?:[^\s<&\xC2]++|&(?!(?:nbsp|#0*160|#x0*a0);)|\xC2(?!\xA0))++)(*SKIP)(*F)|@' . preg_quote( $username, '~' ) . '\b(?![-.]+\w)~s', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $content );
+
+		// Keep the content if the pattern fails, for example on the backtrack limit.
+		if ( null !== $linked ) {
+			$content = $linked;
+		}
 	}
 
 	// Put everything back.
@@ -305,9 +311,14 @@ function bp_activity_at_name_filter_updates( $activity ) {
 
 	// We have mentions!
 	if ( ! empty( $usernames ) ) {
-		// Replace @mention text with userlinks.
+		// Replace @mention text with userlinks, skipping links, tags, URLs and longer names.
 		foreach ( (array) $usernames as $user_id => $username ) {
-			$activity->content = preg_replace( '/(@' . $username . '\b)/', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $activity->content );
+			$linked = preg_replace( '~(?i:<a\b.*?</a>|<[^>]*>|(?:https?://|\bwww\.)(?:[^\s<&\xC2]++|&(?!(?:nbsp|#0*160|#x0*a0);)|\xC2(?!\xA0))++)(*SKIP)(*F)|@' . preg_quote( $username, '~' ) . '\b(?![-.]+\w)~s', "<a class='bp-suggestions-mention' href='" . bp_members_get_user_url( $user_id ) . "' rel='nofollow'>@$username</a>", $activity->content );
+
+			// Keep the content if the pattern fails, for example on the backtrack limit.
+			if ( null !== $linked ) {
+				$activity->content = $linked;
+			}
 		}
 
 		// Add our hook to send @mention emails after the activity item is saved.
