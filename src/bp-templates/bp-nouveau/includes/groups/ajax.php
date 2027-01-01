@@ -373,11 +373,22 @@ function bp_nouveau_ajax_get_users_to_invite() {
 	$request                   = array_intersect_key(
 		$request,
 		array(
-			'scope'    => '',
-			'group_id' => '',
+			'scope'        => '',
+			'group_id'     => '',
+			'search_terms' => '',
+			'page'         => '',
 		)
 	);
 	$request['group_id']       = empty( $request['group_id'] ) ? 0 : (int) $request['group_id'];
+	$request['scope']          = sanitize_key( $request['scope'] );
+	if ( isset( $request['page'] ) ) {
+		$request['page'] = max( 1, (int) $request['page'] );
+	}
+	if ( isset( $request['search_terms'] ) ) {
+		$request['search_terms'] = is_string( $request['search_terms'] ) && '' !== $request['search_terms']
+			? sanitize_text_field( wp_unslash( $request['search_terms'] ) )
+			: false;
+	}
 	$bp->groups->invites_scope = 'members';
 	$message                   = __( 'Select members to invite by clicking the + button. Once you\'ve made your selection, use the "Send Invites" navigation item to continue.', 'buddypress' );
 
